@@ -1,0 +1,72 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { AppShell, PageTitle } from "@/components/AppShell";
+import { useStreak } from "@/lib/data";
+import { pluralDays } from "@/lib/streak";
+
+export const Route = createFileRoute("/statistiky")({
+  head: () => ({
+    meta: [
+      { title: "Statistiky – StreakFit" },
+      { name: "description", content: "Nejdelší streak, počet tréninků a přehled po měsících." },
+      { property: "og:title", content: "Statistiky – StreakFit" },
+      { property: "og:description", content: "Tvoje cvičení v číslech." },
+    ],
+  }),
+  component: Stats,
+});
+
+const MONTHS = ["led", "úno", "bře", "dub", "kvě", "čvn", "čvc", "srp", "zář", "říj", "lis", "pro"];
+
+function Stats() {
+  const { days, sim, isLoading } = useStreak();
+  const now = new Date();
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1);
+    const prefix = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const ks = Object.keys(days).filter((k) => k.startsWith(prefix));
+    return {
+      label: MONTHS[d.getMonth()],
+      w: ks.filter((k) => days[k] === "workout").length,
+      f: ks.filter((k) => days[k] === "freeze").length,
+      total: new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(),
+    };
+  });
+
+  const cards = [
+    { l: "Aktuální streak", v: pluralDays(sim.current), c: "text-flame" },
+    { l: "Nejdelší streak", v: pluralDays(sim.longest), c: "text-flame" },
+    { l: "Celkem odcvičeno", v: pluralDays(sim.totalWorkouts), c: "text-foreground" },
+    { l: "Freezy získány / spotřebovány", v: `${sim.freezesEarned} / ${sim.freezesUsed}`, c: "text-freeze" },
+  ];
+
+  return (
+    <AppShell>
+      <div data-state={isLoading ? "loading" : "ready"}>
+        <PageTitle>Statistiky</PageTitle>
+        <div className="grid grid-cols-2 gap-3">
+          {cards.map((c) => (
+            <div key={c.l} className="rounded-3xl bg-card p-4">
+              <p className="text-xs text-muted-foreground">{c.l}</p>
+              <p className={`mt-2 font-display text-2xl font-extrabold ${c.c}`}>{c.v}</p>
+            </div>
+          ))}
+        </div>
+        <h2 className="mb-3 mt-8 font-display text-lg font-bold">Posledních 12 měsíců</h2>
+        <div className="rounded-3xl bg-card p-4">
+          <div className="flex h-40 items-end gap-1.5">
+            {months.map((m, i) => (
+              <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+                <span className="text-[10px] text-muted-foreground">{m.w || ""}</span>
+                <div className="flex w-full flex-col justify-end overflow-hidden rounded-md bg-empty/50" style={{ height: "100%" }}>
+                  <div className="bg-freeze" style={{ height: `${(m.f / m.total) * 100}%` }} />
+                  <div className="bg-flame" style={{ height: `${(m.w / m.total) * 100}%` }} />
+                </div>
+                <span className="text-[10px] text-muted-foreground">{m.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </AppShell>
+  );
+}

@@ -10,33 +10,63 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as KalendarRouteImport } from './routes/kalendar'
+import { Route as NastaveniRouteImport } from './routes/nastaveni'
+import { Route as StatistikyRouteImport } from './routes/statistiky'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KalendarRoute = KalendarRouteImport.update({
+  id: '/kalendar',
+  path: '/kalendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NastaveniRoute = NastaveniRouteImport.update({
+  id: '/nastaveni',
+  path: '/nastaveni',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatistikyRoute = StatistikyRouteImport.update({
+  id: '/statistiky',
+  path: '/statistiky',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/kalendar': typeof KalendarRoute
+  '/nastaveni': typeof NastaveniRoute
+  '/statistiky': typeof StatistikyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/kalendar': typeof KalendarRoute
+  '/nastaveni': typeof NastaveniRoute
+  '/statistiky': typeof StatistikyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/kalendar': typeof KalendarRoute
+  '/nastaveni': typeof NastaveniRoute
+  '/statistiky': typeof StatistikyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/kalendar' | '/nastaveni' | '/statistiky'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/kalendar' | '/nastaveni' | '/statistiky'
+  id: '__root__' | '/' | '/kalendar' | '/nastaveni' | '/statistiky'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  KalendarRoute: typeof KalendarRoute
+  NastaveniRoute: typeof NastaveniRoute
+  StatistikyRoute: typeof StatistikyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +78,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/kalendar': {
+      id: '/kalendar'
+      path: '/kalendar'
+      fullPath: '/kalendar'
+      preLoaderRoute: typeof KalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nastaveni': {
+      id: '/nastaveni'
+      path: '/nastaveni'
+      fullPath: '/nastaveni'
+      preLoaderRoute: typeof NastaveniRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/statistiky': {
+      id: '/statistiky'
+      path: '/statistiky'
+      fullPath: '/statistiky'
+      preLoaderRoute: typeof StatistikyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  KalendarRoute: KalendarRoute,
+  NastaveniRoute: NastaveniRoute,
+  StatistikyRoute: StatistikyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
