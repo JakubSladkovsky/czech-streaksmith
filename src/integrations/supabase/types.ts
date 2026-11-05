@@ -14,7 +14,66 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      days: {
+        Row: {
+          created_at: string
+          date: string
+          type: string
+        }
+        Insert: {
+          created_at?: string
+          date: string
+          type: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          type?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          p256dh: string
+          tz_offset_minutes: number
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          p256dh: string
+          tz_offset_minutes?: number
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          p256dh?: string
+          tz_offset_minutes?: number
+        }
+        Relationships: []
+      }
+      settings: {
+        Row: {
+          id: number
+          notify_interval_hours: number
+          notify_start: string
+        }
+        Insert: {
+          id?: number
+          notify_interval_hours?: number
+          notify_start?: string
+        }
+        Update: {
+          id?: number
+          notify_interval_hours?: number
+          notify_start?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
