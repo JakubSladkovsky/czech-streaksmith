@@ -12,7 +12,7 @@ import {
 export function Confirm(props: {
   open: boolean;
   title: string;
-  description?: string;
+  description?: string | undefined;
   confirmLabel?: string;
   destructive?: boolean;
   onConfirm: () => void;
