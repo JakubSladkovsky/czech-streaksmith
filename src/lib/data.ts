@@ -143,7 +143,7 @@ export function useSaveSettings() {
 
 /** Reminder times for today: start, every N hours, last at most 21:00. */
 export function reminderTimes(start: string, interval: number): string[] {
-  const [h, m] = start.split(":").map(Number);
+  const [h = 0, m = 0] = start.split(":").map(Number);
   const out: string[] = [];
   for (let t = h * 60 + m; t <= 21 * 60; t += interval * 60) {
     out.push(`${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`);
