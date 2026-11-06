@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell, PageTitle } from "@/components/AppShell";
 import { useStreak } from "@/lib/data";
 import { pluralDays } from "@/lib/streak";
+import { computeBadges } from "@/lib/badges";
 
 export const Route = createFileRoute("/statistiky")({
   head: () => ({
@@ -19,6 +20,7 @@ const MONTHS = ["led", "úno", "bře", "dub", "kvě", "čvn", "čvc", "srp", "z�
 
 function Stats() {
   const { days, sim, isLoading } = useStreak();
+  const badges = computeBadges(days, sim);
   const now = new Date();
   const months = Array.from({ length: 12 }, (_, i) => {
     const d = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1);
@@ -48,6 +50,23 @@ function Stats() {
             <div key={c.l} className="rounded-3xl bg-card p-4">
               <p className="text-xs text-muted-foreground">{c.l}</p>
               <p className={`mt-2 font-display text-2xl font-extrabold ${c.c}`}>{c.v}</p>
+            </div>
+          ))}
+        </div>
+        <h2 className="mb-3 mt-8 font-display text-lg font-bold">
+          Odznaky <span className="text-sm text-muted-foreground">{badges.filter((b) => b.earned).length}/{badges.length}</span>
+        </h2>
+        <div className="grid grid-cols-4 gap-2" data-testid="badges">
+          {badges.map((b) => (
+            <div
+              key={b.id}
+              title={b.desc}
+              aria-label={`${b.title}: ${b.earned ? "získáno" : "zatím ne"}`}
+              className={`flex flex-col items-center rounded-2xl bg-card p-2 text-center ${b.earned ? "" : "opacity-35 grayscale"}`}
+            >
+              <span className="text-3xl">{b.emoji}</span>
+              <span className="mt-1 text-[10px] font-bold leading-tight">{b.title}</span>
+              <span className="text-[9px] leading-tight text-muted-foreground">{b.desc}</span>
             </div>
           ))}
         </div>

@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Check, Flame, Snowflake } from "lucide-react";
+import { Flame, Share2, Snowflake } from "lucide-react";
+import { celebrate } from "@/lib/celebrate";
+import { shareStreak } from "@/lib/share";
 import { AppShell } from "@/components/AppShell";
 import { Confirm, czDate } from "@/components/Confirm";
 import { Button } from "@/components/ui/button";
@@ -117,10 +119,23 @@ function Today() {
         <Button
           data-testid="checkin"
           disabled={doneToday || isLoading}
-          onClick={() => checkin.mutate(today)}
+          onClick={() => {
+            celebrate();
+            checkin.mutate(today);
+          }}
           className="h-16 w-full rounded-3xl bg-flame-gradient font-display text-lg font-extrabold text-primary-foreground shadow-flame disabled:opacity-60"
         >
           {doneToday ? "Dnes odcvičeno ✓" : "Dnes jsem cvičil"}
+        </Button>
+
+        <Button
+          variant="secondary"
+          data-testid="share"
+          disabled={isLoading}
+          onClick={() => shareStreak(sim.current, sim.longest, sim.totalWorkouts)}
+          className="mt-3 h-12 w-full rounded-3xl"
+        >
+          <Share2 className="h-4 w-4" /> Sdílet streak
         </Button>
 
         {!isLoading && missed.length > 0 && (
@@ -159,6 +174,7 @@ function Today() {
           const d = backfill!;
           setBackfill(null);
           setJustDone((j) => [...j, d]);
+          celebrate();
           checkin.mutate(d);
           setTimeout(() => setJustDone((j) => j.filter((x) => x !== d)), 2000);
         }}
