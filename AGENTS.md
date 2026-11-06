@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- All streak math lives in the pure `simulate()` in src/lib/streak.ts; stored freeze rows are derived and re-synced from it, so backfills recalculate automatically.
+- Single-user app with no auth: tables use open anon policies by design.

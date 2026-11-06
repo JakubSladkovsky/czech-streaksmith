@@ -44,8 +44,14 @@ function SettingsPage() {
   };
 
   const toggleNotif = async () => {
-    if (typeof Notification === "undefined") return toast.error("Tento prohlížeč notifikace nepodporuje.");
-    if (perm === "granted") return toast("Notifikace vypneš v nastavení prohlížeče.");
+    if (typeof Notification === "undefined") {
+      toast.error("Tento prohlížeč notifikace nepodporuje.");
+      return;
+    }
+    if (perm === "granted") {
+      toast("Notifikace vypneš v nastavení prohlížeče.");
+      return;
+    }
     const p = await Notification.requestPermission();
     setPerm(p);
     if (p === "granted") new Notification("StreakFit", { body: "Připomínky jsou zapnuté 🔥" });

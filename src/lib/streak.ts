@@ -13,7 +13,7 @@ export function toKey(d: Date): string {
 }
 
 export function fromKey(k: string): Date {
-  const [y, m, d] = k.split("-").map(Number);
+  const [y = 0, m = 1, d = 1] = k.split("-").map(Number);
   return new Date(y, m - 1, d, 12);
 }
 
@@ -58,7 +58,7 @@ export function simulate(days: DayMap, today: string): SimResult {
 
   let streak = 0;
   let alive = false;
-  for (let d = workouts[0]; d <= today; d = addDays(d, 1)) {
+  for (let d: string = workouts[0]!; d <= today; d = addDays(d, 1)) {
     if (days[d] === "workout") {
       streak++;
       alive = true;

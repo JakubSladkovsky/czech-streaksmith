@@ -12,7 +12,7 @@ import {
 export function Confirm(props: {
   open: boolean;
   title: string;
-  description?: string;
+  description?: string | undefined;
   confirmLabel?: string;
   destructive?: boolean;
   onConfirm: () => void;
@@ -41,7 +41,7 @@ export function Confirm(props: {
 }
 
 export const czDate = (k: string) => {
-  const [y, m, d] = k.split("-").map(Number);
+  const [y = 0, m = 1, d = 1] = k.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString("cs-CZ", {
     weekday: "long",
     day: "numeric",
