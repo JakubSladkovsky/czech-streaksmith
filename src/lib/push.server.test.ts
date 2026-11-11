@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { buildPushPayload } from "@block65/webcrypto-web-push";
 import { getVapidKeys } from "./push.server";
