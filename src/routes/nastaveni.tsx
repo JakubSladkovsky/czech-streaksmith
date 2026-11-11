@@ -5,6 +5,9 @@ import { AppShell, PageTitle } from "@/components/AppShell";
 import { Confirm } from "@/components/Confirm";
 import { Button } from "@/components/ui/button";
 import { reminderTimes, useClearHistory, useDeleteDay, useSaveSettings, useSettings, useStreak } from "@/lib/data";
+import { inIframe, isIos, isStandalone } from "@/lib/device";
+import { currentSubscription, disablePush, enablePush, pushSupported } from "@/lib/push-client";
+import { sendTestPush } from "@/lib/push.functions";
 
 export const Route = createFileRoute("/nastaveni")({
   head: () => ({
@@ -27,9 +30,13 @@ function SettingsPage() {
   const delDay = useDeleteDay();
   const clear = useClearHistory();
   const [confirm, setConfirm] = useState<"today" | "all" | null>(null);
-  const [perm, setPerm] = useState<string>("default");
+  const [push, setPush] = useState<"loading" | "on" | "off" | "denied" | "unsupported" | "ios-install">("loading");
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (typeof Notification !== "undefined") setPerm(Notification.permission);
+    if (isIos() && !isStandalone()) return setPush("ios-install");
+    if (!pushSupported()) return setPush("unsupported");
+    if (Notification.permission === "denied") return setPush("denied");
+    currentSubscription().then((sub) => setPush(sub ? "on" : "off"), () => setPush("off"));
   }, []);
 
   const start = s?.notify_start ?? "18:00";
@@ -43,18 +50,46 @@ function SettingsPage() {
     URL.revokeObjectURL(url);
   };
 
-  const toggleNotif = async () => {
-    if (typeof Notification === "undefined") {
-      toast.error("Tento prohlížeč notifikace nepodporuje.");
+  const turnOn = async () => {
+    if (inIframe()) {
+      toast.error("Otevři aplikaci v samostatném okně nebo na telefonu, v náhledu editoru připomínky nejdou zapnout.");
       return;
     }
-    if (perm === "granted") {
-      toast("Notifikace vypneš v nastavení prohlížeče.");
-      return;
+    setBusy(true);
+    try {
+      await enablePush();
+      setPush("on");
+      toast.success("Připomínky jsou zapnuté 🔥");
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      if (msg === "denied") setPush("denied");
+      else if (msg !== "dismissed") toast.error("Připomínky se nepodařilo zapnout. Zkus to prosím znovu.");
+    } finally {
+      setBusy(false);
     }
-    const p = await Notification.requestPermission();
-    setPerm(p);
-    if (p === "granted") new Notification("StreakFit", { body: "Připomínky jsou zapnuté 🔥" });
+  };
+
+  const turnOff = async () => {
+    setBusy(true);
+    try {
+      await disablePush();
+      setPush("off");
+      toast("Připomínky vypnuté");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const test = async () => {
+    setBusy(true);
+    try {
+      const sub = await currentSubscription();
+      const r = sub ? await sendTestPush({ data: { endpoint: sub.endpoint } }) : { ok: false };
+      if (r.ok) toast.success("Zkušební notifikace odeslána");
+      else toast.error("Zkušební notifikaci se nepodařilo odeslat. Zkus připomínky vypnout a znovu zapnout.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -81,9 +116,29 @@ function SettingsPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             Dnes: {reminderTimes(start, interval).join(", ") || "žádné (po 21:00)"}
           </p>
-          <Button onClick={toggleNotif} variant="secondary" className="mt-4 w-full rounded-2xl">
-            {perm === "granted" ? "Notifikace zapnuté ✓" : perm === "denied" ? "Notifikace zablokované" : "Zapnout notifikace"}
-          </Button>
+          <div className="mt-4" data-testid="push-state" data-push={push}>
+            {push === "on" ? (
+              <>
+                <p className="text-sm text-flame">Připomínky zapnuté ✓ Přijdou jen ve dny, kdy ještě nemáš zapsaný trénink.</p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <Button variant="secondary" className="rounded-2xl" disabled={busy} onClick={test}>Poslat zkušební</Button>
+                  <Button variant="secondary" className="rounded-2xl" disabled={busy} onClick={turnOff}>Vypnout</Button>
+                </div>
+              </>
+            ) : push === "ios-install" ? (
+              <p className="text-sm text-muted-foreground">
+                Na iPhonu připomínky fungují jen z aplikace na ploše. V Safari klepni na Sdílet → „Přidat na plochu“, otevři StreakFit z plochy a zapni je tady.
+              </p>
+            ) : push === "unsupported" ? (
+              <p className="text-sm text-muted-foreground">Tento prohlížeč připomínky nepodporuje.</p>
+            ) : push === "denied" ? (
+              <p className="text-sm text-muted-foreground">Notifikace jsou zablokované. Povol je v nastavení prohlížeče u této stránky.</p>
+            ) : (
+              <Button onClick={turnOn} disabled={busy || push === "loading"} className="w-full rounded-2xl bg-flame-gradient text-primary-foreground">
+                Zapnout připomínky
+              </Button>
+            )}
+          </div>
         </section>
 
         <section className="space-y-2 rounded-3xl bg-card p-5">
