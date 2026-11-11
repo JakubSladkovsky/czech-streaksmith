@@ -27,9 +27,9 @@ export async function enablePush(): Promise<PushSubscription> {
   const j = sub.toJSON();
   const { error } = await supabase.from("push_subscriptions").upsert({
     endpoint: sub.endpoint,
-    p256dh: j.keys?.p256dh ?? "",
-    auth: j.keys?.auth ?? "",
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Prague",
+    p256dh: j.keys?.["p256dh"] ?? "",
+    auth: j.keys?.["auth"] ?? "",
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone ?? "Europe/Prague",
   });
   if (error) throw error;
   return sub;

@@ -36,7 +36,9 @@ export function startInstallCapture() {
 export const canPromptInstall = () => deferred !== null;
 export const onInstallChange = (l: () => void) => {
   listeners.add(l);
-  return () => listeners.delete(l);
+  return () => {
+    listeners.delete(l);
+  };
 };
 export async function promptInstall() {
   if (!deferred) return false;

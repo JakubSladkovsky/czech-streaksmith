@@ -9,7 +9,7 @@ describe("vapid keys", () => {
     const a = await getVapidKeys();
     const b = await getVapidKeys();
     expect(a.publicKey).toBe(b.publicKey);
-    expect(Buffer.from(a.publicKey, "base64url").length).toBe(65);
+    expect(Buffer.from(a.publicKey ?? "", "base64url").length).toBe(65);
 
     const client = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
     const raw = Buffer.from(await crypto.subtle.exportKey("raw", client.publicKey)).toString("base64url");
