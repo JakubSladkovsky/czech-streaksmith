@@ -37,21 +37,27 @@ export type Database = {
           auth: string
           created_at: string
           endpoint: string
+          last_sent_slot: string | null
           p256dh: string
+          timezone: string
           tz_offset_minutes: number
         }
         Insert: {
           auth: string
           created_at?: string
           endpoint: string
+          last_sent_slot?: string | null
           p256dh: string
+          timezone?: string
           tz_offset_minutes?: number
         }
         Update: {
           auth?: string
           created_at?: string
           endpoint?: string
+          last_sent_slot?: string | null
           p256dh?: string
+          timezone?: string
           tz_offset_minutes?: number
         }
         Relationships: []

@@ -31,3 +31,6 @@ use the editor.
 
 - All streak math lives in the pure `simulate()` in src/lib/streak.ts; stored freeze rows are derived and re-synced from it, so backfills recalculate automatically.
 - Single-user app with no auth: tables use open anon policies by design.
+- Reminders: a managed every-minute schedule hits /api/public/jobs/reminders; slot math is pure in src/lib/reminder-slot.ts and last_sent_slot dedupes, so a missed tick or duplicate call never double-sends.
+- VAPID keys are derived from the VAPID_SEED secret (src/lib/push.server.ts) because secrets can't hold a generated EC key pair; rotating the seed invalidates all subscriptions.
+- public/push-sw.js is push-only (no fetch handler) so it never caches the app shell.

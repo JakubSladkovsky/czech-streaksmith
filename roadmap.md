@@ -3,5 +3,6 @@
 - [x] Dnes, Kalendář, Statistiky, Nastavení
 - [x] Manifest, ikony, iOS meta
 - [x] Gamifikace: konfety + vibrace, odznaky, sdílecí karta
-- [ ] Web Push přes VAPID + plánovač každou minutu (zatím jen povolení notifikací v prohlížeči)
+- [x] Web Push přes VAPID + plánovač každou minutu
+- [x] Instalační lišta „Přidat na plochu“ (iOS návod, Android tlačítko)
 - [ ] OG obrázek pro sdílení
