@@ -5,7 +5,7 @@ const b64url = (b: Uint8Array) =>
   btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
 /** VAPID key pair derived deterministically from the VAPID_SEED secret. */
-export async function getVapidKeys(): Promise<VapidKeys> {
+export async function getVapidKeys(): Promise<Required<VapidKeys> & { publicKey: string }> {
   const seed = process.env["VAPID_SEED"];
   if (!seed) throw new Error("VAPID_SEED is not configured");
   const hash = new Uint8Array(await crypto.subtle.digest("SHA-512", new TextEncoder().encode(seed)));
