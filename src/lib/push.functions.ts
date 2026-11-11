@@ -7,7 +7,7 @@ export const getVapidPublicKey = createServerFn({ method: "GET" }).handler(async
 });
 
 export const sendTestPush = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ endpoint: z.string().url().max(2000) }))
+  .validator(z.object({ endpoint: z.string().url().max(2000) }))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { sendPush } = await import("./push.server");
