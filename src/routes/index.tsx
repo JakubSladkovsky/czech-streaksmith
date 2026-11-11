@@ -4,6 +4,7 @@ import { Flame, Share2, Snowflake } from "lucide-react";
 import { celebrate } from "@/lib/celebrate";
 import { shareStreak } from "@/lib/share";
 import { AppShell } from "@/components/AppShell";
+import { InstallBanner } from "@/components/InstallBanner";
 import { Confirm, czDate } from "@/components/Confirm";
 import { Button } from "@/components/ui/button";
 import { useSetWorkout, useStreak } from "@/lib/data";
@@ -59,6 +60,8 @@ function Today() {
           </span>
           <span className="text-sm capitalize text-muted-foreground">{czDate(today)}</span>
         </div>
+
+        <InstallBanner />
 
         <div className="relative mx-auto my-6 h-56 w-56" aria-label={`Aktuální streak ${pluralDays(sim.current)}`}>
           <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90">
