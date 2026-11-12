@@ -1,5 +1,8 @@
-// Push-only service worker for StreakFit reminders. No fetch handler: it never caches the app.
+// Push-only service worker for StreakFit reminders. The empty fetch listener is required
+// for PWA installability (Chrome fires beforeinstallprompt only with a fetch handler);
+// it does nothing, so the SW still never caches the app shell.
 self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("fetch", () => {});
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener("push", (event) => {
