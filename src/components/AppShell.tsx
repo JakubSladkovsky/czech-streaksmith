@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { BarChart3, CalendarDays, Flame, Settings } from "lucide-react";
 import type { ReactNode } from "react";
+import { OfflineSync } from "./OfflineSync";
 
 const tabs = [
   { to: "/", label: "Dnes", icon: Flame },
@@ -12,7 +13,7 @@ const tabs = [
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-screen max-w-lg flex-col">
-      <main className="flex-1 px-4 pb-28 pt-6">{children}</main>
+      <main className="flex-1 px-4 pb-28 pt-6"><OfflineSync />{children}</main>
       <nav
         aria-label="Hlavní navigace"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur"

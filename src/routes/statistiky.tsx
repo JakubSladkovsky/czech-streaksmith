@@ -11,6 +11,8 @@ export const Route = createFileRoute("/statistiky")({
       { name: "description", content: "Nejdelší streak, počet tréninků a přehled po měsících." },
       { property: "og:title", content: "Statistiky – StreakFit" },
       { property: "og:description", content: "Tvoje cvičení v číslech." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Stats,

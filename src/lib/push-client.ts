@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { getVapidPublicKey } from "./push.functions";
+import { registerAppWorker } from "./service-worker";
 
 export const pushSupported = () =>
   "serviceWorker" in navigator && "PushManager" in window && typeof Notification !== "undefined";
@@ -18,7 +19,7 @@ export async function currentSubscription(): Promise<PushSubscription | null> {
 export async function enablePush(): Promise<PushSubscription> {
   const perm = await Notification.requestPermission();
   if (perm !== "granted") throw new Error(perm === "denied" ? "denied" : "dismissed");
-  await navigator.serviceWorker.register("/push-sw.js", { scope: "/" });
+  await registerAppWorker(true);
   const reg = await navigator.serviceWorker.ready;
   const key = await getVapidPublicKey();
   const sub =

@@ -17,6 +17,8 @@ export const Route = createFileRoute("/nastaveni")({
       { name: "description", content: "Připomínky, export historie a správa dat." },
       { property: "og:title", content: "Nastavení – StreakFit" },
       { property: "og:description", content: "Připomínky a správa dat." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: SettingsPage,
@@ -183,7 +185,8 @@ function SettingsPage() {
         description={pending ? `Nalezeno ${pending.length} dní. Stejné dny se přepíšou, ostatní záznamy zůstanou.` : ""}
         confirmLabel="Nahrát"
         onConfirm={() => {
-          const rows = pending!;
+          const rows = pending;
+          if (!rows) return;
           setPending(null);
           importDays.mutate(rows, {
             onSuccess: () => toast.success(`Nahráno ${rows.length} dní`),

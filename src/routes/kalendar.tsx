@@ -13,6 +13,8 @@ export const Route = createFileRoute("/kalendar")({
       { name: "description", content: "Měsíční a roční přehled tvých tréninků a freeze dní." },
       { property: "og:title", content: "Kalendář – StreakFit" },
       { property: "og:description", content: "Měsíční a roční přehled tréninků." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: CalendarPage,
@@ -92,7 +94,8 @@ function CalendarPage() {
         destructive={!!(pick && days[pick])}
         confirmLabel={pick && days[pick] ? "Smazat" : "Doplnit"}
         onConfirm={() => {
-          const k = pick!;
+           const k = pick;
+           if (!k) return;
           setPick(null);
           days[k] ? del.mutate(k) : add.mutate(k);
         }}

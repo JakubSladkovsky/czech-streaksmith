@@ -17,6 +17,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Každodenní cvičení, streak a freeze tokeny na jednom místě." },
       { property: "og:title", content: "StreakFit – Dnes" },
       { property: "og:description", content: "Každodenní cvičení, streak a freeze tokeny." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Today,
@@ -198,7 +200,8 @@ function Today() {
         description={backfill ? `Zapsat trénink na ${czDate(backfill)}?` : ""}
         confirmLabel="Doplnit"
         onConfirm={() => {
-          const d = backfill!;
+           const d = backfill;
+           if (!d) return;
           setBackfill(null);
           setJustDone((j) => [...j, d]);
           celebrate();

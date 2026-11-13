@@ -33,4 +33,6 @@ use the editor.
 - Single-user app with no auth: tables use open anon policies by design.
 - Reminders: a managed every-minute schedule hits /api/public/jobs/reminders; slot math is pure in src/lib/reminder-slot.ts and last_sent_slot dedupes, so a missed tick or duplicate call never double-sends.
 - VAPID keys are derived from the VAPID_SEED secret (src/lib/push.server.ts) because secrets can't hold a generated EC key pair; rotating the seed invalidates all subscriptions.
-- public/push-sw.js is push-only (no fetch handler) so it never caches the app shell.
+- All user data edits use the durable write-ahead queue in OfflineStore; writes replay serially and stay pending until acknowledged, so offline changes survive reloads.
+- Offline service workers use vite-plugin-pwa generateSW with NetworkFirst navigations and a single guarded registrar; dev/preview refuse app-shell caching to prevent stale previews.
+- The generated root offline worker imports public/push-sw.js push handlers; the same registration scope preserves push subscriptions when offline support is enabled.

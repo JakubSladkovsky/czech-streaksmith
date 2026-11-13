@@ -1,7 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { simulate, toKey, type DayMap, type DayType } from "./streak";
+import { toast } from "sonner";
+import { simulate, toKey, type DayMap } from "./streak";
+import { getOfflineStore } from "./offline";
+import { derivedDays, type Operation } from "./offline-store";
+export type { Settings } from "./offline-store";
+export { reminderTimes } from "./reminder-slot";
 
 export const daysKey = ["days"] as const;
 export const settingsKey = ["settings"] as const;
@@ -15,141 +19,67 @@ export function useToday() {
   return today;
 }
 
-async function fetchDays(): Promise<DayMap> {
-  const { data, error } = await supabase.from("days").select("date,type").limit(5000);
-  if (error) throw error;
-  const m: DayMap = {};
-  for (const r of data ?? []) m[r.date] = r.type as DayType;
-  return m;
-}
-
 export function useDays() {
-  return useQuery({ queryKey: daysKey, queryFn: fetchDays });
+  return useQuery({
+    queryKey: daysKey,
+    networkMode: "always",
+    queryFn: async (): Promise<DayMap> => {
+      const store = getOfflineStore();
+      if (!store.state.loaded && navigator.onLine) await store.sync();
+      return store.state.days;
+    },
+    staleTime: Infinity,
+    retry: false,
+  });
 }
 
-/** Streak stats + daily rollover: persist auto-freezes, remove stale ones. */
 export function useStreak() {
   const today = useToday();
   const q = useDays();
-  const qc = useQueryClient();
-  const sim = useMemo(() => simulate(q.data ?? {}, today), [q.data, today]);
-
-  useEffect(() => {
-    if (!q.data) return;
-    const want = new Set(sim.freezeDates);
-    const stored = Object.keys(q.data).filter((k) => q.data![k] === "freeze");
-    const toAdd = [...want].filter((k) => !q.data![k]);
-    const toDel = stored.filter((k) => !want.has(k));
-    if (!toAdd.length && !toDel.length) return;
-    (async () => {
-      if (toAdd.length)
-        await supabase.from("days").upsert(toAdd.map((date) => ({ date, type: "freeze" })));
-      if (toDel.length) await supabase.from("days").delete().in("date", toDel);
-      qc.invalidateQueries({ queryKey: daysKey });
-    })();
-  }, [q.data, sim.freezeDates, qc]);
-
-  return { today, days: q.data ?? {}, sim, isLoading: q.isLoading };
+  const days = useMemo(() => derivedDays(q.data ?? {}, today), [q.data, today]);
+  const sim = useMemo(() => simulate(days, today), [days, today]);
+  return { today, days, sim, isLoading: q.isLoading };
 }
 
-function patch(qc: ReturnType<typeof useQueryClient>, fn: (m: DayMap) => DayMap) {
-  const prev = qc.getQueryData<DayMap>(daysKey);
-  qc.setQueryData<DayMap>(daysKey, fn({ ...(prev ?? {}) }));
-  return prev;
+function useLocalMutation<T>(operation: (value: T) => Operation) {
+  const qc = useQueryClient();
+  return useMutation({
+    networkMode: "always",
+    mutationFn: async (value: T) => {
+      const store = getOfflineStore();
+      store.enqueue(operation(value));
+      qc.setQueryData(daysKey, store.state.days);
+      qc.setQueryData(settingsKey, store.state.settings);
+    },
+    onError: () => toast.error("Změna se neuložila do zařízení. Zkontroluj volné místo a povolení ukládání dat."),
+  });
 }
 
 export function useSetWorkout() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (date: string) => {
-      const { error } = await supabase.from("days").upsert({ date, type: "workout" });
-      if (error) throw error;
-    },
-    onMutate: async (date) => {
-      await qc.cancelQueries({ queryKey: daysKey });
-      return { prev: patch(qc, (m) => ({ ...m, [date]: "workout" })) };
-    },
-    onError: (_e, _d, ctx) => qc.setQueryData(daysKey, ctx?.prev),
-    onSettled: () => qc.invalidateQueries({ queryKey: daysKey }),
-  });
+  return useLocalMutation((date: string) => ({ kind: "upsert", rows: [{ date, type: "workout" }] }));
 }
-
 export function useDeleteDay() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (date: string) => {
-      const { error } = await supabase.from("days").delete().eq("date", date);
-      if (error) throw error;
-    },
-    onMutate: async (date) => {
-      await qc.cancelQueries({ queryKey: daysKey });
-      return {
-        prev: patch(qc, (m) => {
-          delete m[date];
-          return m;
-        }),
-      };
-    },
-    onError: (_e, _d, ctx) => qc.setQueryData(daysKey, ctx?.prev),
-    onSettled: () => qc.invalidateQueries({ queryKey: daysKey }),
-  });
+  return useLocalMutation((date: string) => ({ kind: "delete", date }));
 }
-
 export function useClearHistory() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.from("days").delete().neq("date", "");
-      if (error) throw error;
-    },
-    onSettled: () => qc.invalidateQueries({ queryKey: daysKey }),
-  });
+  return useLocalMutation((_value: void) => ({ kind: "clear" }));
 }
-
-export interface Settings {
-  notify_start: string;
-  notify_interval_hours: number;
+export function useImportDays() {
+  return useLocalMutation((rows: { date: string; type: "workout" | "freeze" }[]) => ({ kind: "upsert", rows }));
 }
-
 export function useSettings() {
   return useQuery({
     queryKey: settingsKey,
-    queryFn: async (): Promise<Settings> => {
-      const { data, error } = await supabase
-        .from("settings")
-        .select("notify_start,notify_interval_hours")
-        .eq("id", 1)
-        .maybeSingle();
-      if (error) throw error;
-      return data ?? { notify_start: "18:00", notify_interval_hours: 2 };
+    networkMode: "always",
+    queryFn: async () => {
+      const store = getOfflineStore();
+      if (!store.state.loaded && navigator.onLine) await store.sync();
+      return store.state.settings;
     },
+    staleTime: Infinity,
+    retry: false,
   });
 }
-
 export function useSaveSettings() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (s: Partial<Settings>) => {
-      const { error } = await supabase.from("settings").upsert({ id: 1, ...s });
-      if (error) throw error;
-    },
-    onMutate: (s) => {
-      const prev = qc.getQueryData<Settings>(settingsKey);
-      if (prev) qc.setQueryData(settingsKey, { ...prev, ...s });
-    },
-    onSettled: () => qc.invalidateQueries({ queryKey: settingsKey }),
-  });
-}
-
-export { reminderTimes } from "./reminder-slot";
-
-export function useImportDays() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (rows: { date: string; type: "workout" | "freeze" }[]) => {
-      const { error } = await supabase.from("days").upsert(rows);
-      if (error) throw error;
-    },
-    onSettled: () => qc.invalidateQueries({ queryKey: daysKey }),
-  });
+  return useLocalMutation((values: Partial<import("./offline-store").Settings>) => ({ kind: "settings", values }));
 }
