@@ -7,7 +7,7 @@ import { AppShell } from "@/components/AppShell";
 import { InstallBanner } from "@/components/InstallBanner";
 import { Confirm, czDate } from "@/components/Confirm";
 import { Button } from "@/components/ui/button";
-import { useSetWorkout, useStreak } from "@/lib/data";
+import { useDeleteDay, useSetWorkout, useStreak } from "@/lib/data";
 import { addDays, fromKey, MAX_TOKENS, MILESTONES, pluralDays, TOKEN_EVERY } from "@/lib/streak";
 
 export const Route = createFileRoute("/")({
@@ -27,6 +27,8 @@ const WD = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"];
 function Today() {
   const { today, days, sim, isLoading } = useStreak();
   const checkin = useSetWorkout();
+  const undo = useDeleteDay();
+  const [undoOpen, setUndoOpen] = useState(false);
   const doneToday = days[today] === "workout";
   const [backfill, setBackfill] = useState<string | null>(null);
   const [justDone, setJustDone] = useState<string[]>([]);
@@ -130,6 +132,15 @@ function Today() {
         >
           {doneToday ? "Dnes odcvičeno ✓" : "Dnes jsem cvičil"}
         </Button>
+        {doneToday && (
+          <button
+            data-testid="undo-today"
+            onClick={() => setUndoOpen(true)}
+            className="mt-2 w-full text-center text-sm text-muted-foreground underline-offset-4 hover:underline"
+          >
+            Omyl? Vrátit dnešní záznam
+          </button>
+        )}
 
         <Button
           variant="secondary"
@@ -166,6 +177,19 @@ function Today() {
           </section>
         )}
       </div>
+
+      <Confirm
+        open={undoOpen}
+        onOpenChange={setUndoOpen}
+        destructive
+        title="Vrátit dnešní trénink?"
+        description="Dnešní záznam se smaže a streak se přepočítá."
+        confirmLabel="Vrátit"
+        onConfirm={() => {
+          setUndoOpen(false);
+          undo.mutate(today);
+        }}
+      />
 
       <Confirm
         open={!!backfill}

@@ -142,3 +142,14 @@ export function useSaveSettings() {
 }
 
 export { reminderTimes } from "./reminder-slot";
+
+export function useImportDays() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (rows: { date: string; type: "workout" | "freeze" }[]) => {
+      const { error } = await supabase.from("days").upsert(rows);
+      if (error) throw error;
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: daysKey }),
+  });
+}

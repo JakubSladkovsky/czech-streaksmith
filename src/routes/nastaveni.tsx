@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { parseHistoryCsv, type DayType } from "@/lib/csv";
 import { toast } from "sonner";
 import { AppShell, PageTitle } from "@/components/AppShell";
 import { Confirm } from "@/components/Confirm";
 import { Button } from "@/components/ui/button";
-import { reminderTimes, useClearHistory, useDeleteDay, useSaveSettings, useSettings, useStreak } from "@/lib/data";
+import { reminderTimes, useClearHistory, useDeleteDay, useImportDays, useSaveSettings, useSettings, useStreak } from "@/lib/data";
 import { inIframe, isIos, isStandalone } from "@/lib/device";
 import { currentSubscription, disablePush, enablePush, pushSupported } from "@/lib/push-client";
 import { sendTestPush } from "@/lib/push.functions";
@@ -32,6 +33,17 @@ function SettingsPage() {
   const [confirm, setConfirm] = useState<"today" | "all" | null>(null);
   const [push, setPush] = useState<"loading" | "on" | "off" | "denied" | "unsupported" | "ios-install">("loading");
   const [busy, setBusy] = useState(false);
+  const importDays = useImportDays();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState<{ date: string; type: DayType }[] | null>(null);
+  const onFile = async (f: File | undefined) => {
+    if (!f) return;
+    const { rows, skipped } = parseHistoryCsv(await f.text());
+    if (fileRef.current) fileRef.current.value = "";
+    if (!rows.length) return void toast.error("V souboru jsem nenašel žádné platné dny.");
+    if (skipped) toast.warning(`${skipped} neplatných řádků bude přeskočeno.`);
+    setPending(rows);
+  };
   useEffect(() => {
     if (isIos() && !isStandalone()) return setPush("ios-install");
     if (!pushSupported()) return setPush("unsupported");
@@ -144,6 +156,8 @@ function SettingsPage() {
         <section className="space-y-2 rounded-3xl bg-card p-5">
           <h2 className="mb-2 font-display text-lg font-bold">Data</h2>
           <Button variant="secondary" className="w-full rounded-2xl" onClick={exportCsv}>Exportovat historii (CSV)</Button>
+          <Button variant="secondary" className="w-full rounded-2xl" disabled={importDays.isPending} onClick={() => fileRef.current?.click()}>Nahrát historii ze zálohy (CSV)</Button>
+          <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" data-testid="import-file" onChange={(e) => onFile(e.target.files?.[0])} />
           <Button variant="secondary" className="w-full rounded-2xl" disabled={!days[today]} onClick={() => setConfirm("today")}>Smazat dnešní záznam</Button>
           <Button variant="destructive" className="w-full rounded-2xl" onClick={() => setConfirm("all")}>Smazat celou historii</Button>
         </section>
@@ -160,6 +174,21 @@ function SettingsPage() {
           if (confirm === "all") clear.mutate(undefined, { onSuccess: () => toast.success("Historie smazána") });
           else delDay.mutate(today);
           setConfirm(null);
+        }}
+      />
+      <Confirm
+        open={!!pending}
+        onOpenChange={(o) => !o && setPending(null)}
+        title="Nahrát zálohu?"
+        description={pending ? `Nalezeno ${pending.length} dní. Stejné dny se přepíšou, ostatní záznamy zůstanou.` : ""}
+        confirmLabel="Nahrát"
+        onConfirm={() => {
+          const rows = pending!;
+          setPending(null);
+          importDays.mutate(rows, {
+            onSuccess: () => toast.success(`Nahráno ${rows.length} dní`),
+            onError: () => toast.error("Nahrání se nepovedlo"),
+          });
         }}
       />
     </AppShell>
