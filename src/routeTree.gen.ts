@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as KalendarRouteImport } from './routes/kalendar'
 import { Route as NastaveniRouteImport } from './routes/nastaveni'
 import { Route as StatistikyRouteImport } from './routes/statistiky'
+import { Route as UnlockRouteImport } from './routes/unlock'
 import { Route as ApiPublicJobsRemindersRouteImport } from './routes/api/public/jobs/reminders'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const StatistikyRoute = StatistikyRouteImport.update({
   path: '/statistiky',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UnlockRoute = UnlockRouteImport.update({
+  id: '/unlock',
+  path: '/unlock',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsRemindersRoute = ApiPublicJobsRemindersRouteImport.update({
   id: '/api/public/jobs/reminders',
   path: '/api/public/jobs/reminders',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/kalendar': typeof KalendarRoute
   '/nastaveni': typeof NastaveniRoute
   '/statistiky': typeof StatistikyRoute
+  '/unlock': typeof UnlockRoute
   '/api/public/jobs/reminders': typeof ApiPublicJobsRemindersRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/kalendar': typeof KalendarRoute
   '/nastaveni': typeof NastaveniRoute
   '/statistiky': typeof StatistikyRoute
+  '/unlock': typeof UnlockRoute
   '/api/public/jobs/reminders': typeof ApiPublicJobsRemindersRoute
 }
 export interface FileRoutesById {
@@ -61,6 +69,7 @@ export interface FileRoutesById {
   '/kalendar': typeof KalendarRoute
   '/nastaveni': typeof NastaveniRoute
   '/statistiky': typeof StatistikyRoute
+  '/unlock': typeof UnlockRoute
   '/api/public/jobs/reminders': typeof ApiPublicJobsRemindersRoute
 }
 export interface FileRouteTypes {
@@ -70,6 +79,7 @@ export interface FileRouteTypes {
     | '/kalendar'
     | '/nastaveni'
     | '/statistiky'
+    | '/unlock'
     | '/api/public/jobs/reminders'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -77,6 +87,7 @@ export interface FileRouteTypes {
     | '/kalendar'
     | '/nastaveni'
     | '/statistiky'
+    | '/unlock'
     | '/api/public/jobs/reminders'
   id:
     | '__root__'
@@ -84,6 +95,7 @@ export interface FileRouteTypes {
     | '/kalendar'
     | '/nastaveni'
     | '/statistiky'
+    | '/unlock'
     | '/api/public/jobs/reminders'
   fileRoutesById: FileRoutesById
 }
@@ -92,6 +104,7 @@ export interface RootRouteChildren {
   KalendarRoute: typeof KalendarRoute
   NastaveniRoute: typeof NastaveniRoute
   StatistikyRoute: typeof StatistikyRoute
+  UnlockRoute: typeof UnlockRoute
   ApiPublicJobsRemindersRoute: typeof ApiPublicJobsRemindersRoute
 }
 
@@ -125,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StatistikyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/unlock': {
+      id: '/unlock'
+      path: '/unlock'
+      fullPath: '/unlock'
+      preLoaderRoute: typeof UnlockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/reminders': {
       id: '/api/public/jobs/reminders'
       path: '/api/public/jobs/reminders'
@@ -140,6 +160,7 @@ const rootRouteChildren: RootRouteChildren = {
   KalendarRoute: KalendarRoute,
   NastaveniRoute: NastaveniRoute,
   StatistikyRoute: StatistikyRoute,
+  UnlockRoute: UnlockRoute,
   ApiPublicJobsRemindersRoute: ApiPublicJobsRemindersRoute,
 }
 export const routeTree = rootRouteImport

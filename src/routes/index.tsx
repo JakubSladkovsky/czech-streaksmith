@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Flame, Share2, Snowflake } from "lucide-react";
 import { celebrate } from "@/lib/celebrate";
@@ -9,8 +9,13 @@ import { Confirm, czDate } from "@/components/Confirm";
 import { Button } from "@/components/ui/button";
 import { useDeleteDay, useSetWorkout, useStreak } from "@/lib/data";
 import { addDays, fromKey, MAX_TOKENS, MILESTONES, pluralDays, TOKEN_EVERY } from "@/lib/streak";
+import { checkUnlocked } from "@/lib/gate.functions";
 
 export const Route = createFileRoute("/")({
+  beforeLoad: async () => {
+    const { unlocked } = await checkUnlocked();
+    if (!unlocked) throw redirect({ to: "/unlock" });
+  },
   head: () => ({
     meta: [
       { title: "StreakFit – Dnes" },

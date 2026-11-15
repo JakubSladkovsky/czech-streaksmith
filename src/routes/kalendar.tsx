@@ -1,12 +1,17 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AppShell, PageTitle } from "@/components/AppShell";
 import { Confirm, czDate } from "@/components/Confirm";
 import { useDeleteDay, useSetWorkout, useStreak } from "@/lib/data";
 import { toKey, type DayMap } from "@/lib/streak";
+import { checkUnlocked } from "@/lib/gate.functions";
 
 export const Route = createFileRoute("/kalendar")({
+  beforeLoad: async () => {
+    const { unlocked } = await checkUnlocked();
+    if (!unlocked) throw redirect({ to: "/unlock" });
+  },
   head: () => ({
     meta: [
       { title: "Kalendář – StreakFit" },

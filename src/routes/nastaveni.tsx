@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { parseHistoryCsv, type DayType } from "@/lib/csv";
 import { toast } from "sonner";
@@ -9,8 +9,13 @@ import { reminderTimes, useClearHistory, useDeleteDay, useImportDays, useSaveSet
 import { inIframe, isIos, isStandalone } from "@/lib/device";
 import { currentSubscription, disablePush, enablePush, pushSupported } from "@/lib/push-client";
 import { sendTestPush } from "@/lib/push.functions";
+import { checkUnlocked, lockSite } from "@/lib/gate.functions";
 
 export const Route = createFileRoute("/nastaveni")({
+  beforeLoad: async () => {
+    const { unlocked } = await checkUnlocked();
+    if (!unlocked) throw redirect({ to: "/unlock" });
+  },
   head: () => ({
     meta: [
       { title: "Nastavení – StreakFit" },
@@ -31,6 +36,7 @@ export const Route = createFileRoute("/nastaveni")({
 const QUICK = ["06:00", "10:00", "12:00", "15:00", "18:00"];
 
 function SettingsPage() {
+  const router = useRouter();
   const { data: s, isLoading } = useSettings();
   const save = useSaveSettings();
   const { today, days } = useStreak();
@@ -166,6 +172,21 @@ function SettingsPage() {
           <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" data-testid="import-file" onChange={(e) => onFile(e.target.files?.[0])} />
           <Button variant="secondary" className="w-full rounded-2xl" disabled={!days[today]} onClick={() => setConfirm("today")}>Smazat dnešní záznam</Button>
           <Button variant="destructive" className="w-full rounded-2xl" onClick={() => setConfirm("all")}>Smazat celou historii</Button>
+        </section>
+
+        <section className="rounded-3xl bg-card p-5">
+          <h2 className="mb-2 font-display text-lg font-bold">Přístup</h2>
+          <Button
+            variant="secondary"
+            className="w-full rounded-2xl"
+            data-testid="lock-app"
+            onClick={async () => {
+              await lockSite();
+              await router.navigate({ to: "/unlock" });
+            }}
+          >
+            Zamknout aplikaci
+          </Button>
         </section>
       </div>
 

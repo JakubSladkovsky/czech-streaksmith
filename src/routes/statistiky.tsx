@@ -1,10 +1,15 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { AppShell, PageTitle } from "@/components/AppShell";
 import { useStreak } from "@/lib/data";
 import { pluralDays } from "@/lib/streak";
 import { computeBadges } from "@/lib/badges";
+import { checkUnlocked } from "@/lib/gate.functions";
 
 export const Route = createFileRoute("/statistiky")({
+  beforeLoad: async () => {
+    const { unlocked } = await checkUnlocked();
+    if (!unlocked) throw redirect({ to: "/unlock" });
+  },
   head: () => ({
     meta: [
       { title: "Statistiky – StreakFit" },
