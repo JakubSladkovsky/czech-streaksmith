@@ -16,5 +16,19 @@ export async function registerAppWorker(pushOnly = false): Promise<ServiceWorker
     await Promise.all(registrations.filter((r) => [r.active, r.waiting, r.installing].some((w) => w && new URL(w.scriptURL).pathname === "/sw.js")).map((r) => r.unregister()));
     if (!pushOnly) return;
   }
-  return navigator.serviceWorker.register(refused ? "/push-sw.js" : "/sw.js", { scope: "/", updateViaCache: "none" });
+  const registration = await navigator.serviceWorker.register(refused ? "/push-sw.js" : "/sw.js", { scope: "/", updateViaCache: "none" });
+  if (!refused) {
+    // The first navigation precedes activation. Warm all four public pages so
+    // reopening offline works without requiring a second online visit.
+    void navigator.serviceWorker.ready.then(async () => {
+      const cache = await caches.open("streakfit-pages-v1");
+      await Promise.allSettled(["/", "/kalendar", "/statistiky", "/nastaveni"].map(async (path) => {
+        const response = await fetch(path, { credentials: "same-origin" });
+        if (response.ok && !response.redirected && response.headers.get("content-type")?.includes("text/html")) {
+          await cache.put(path, response);
+        }
+      }));
+    }).catch(() => {});
+  }
+  return registration;
 }
