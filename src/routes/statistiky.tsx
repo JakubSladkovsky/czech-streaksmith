@@ -12,8 +12,12 @@ export const Route = createFileRoute("/statistiky")({
       { property: "og:title", content: "Statistiky – StreakFit" },
       { property: "og:description", content: "Tvoje cvičení v číslech." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "/statistiky" },
+      { property: "og:image", content: "https://id-preview--1b7761d4-b9d3-4dd0-a8a3-6b3d0518669d.lovable.app/og-image.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://id-preview--1b7761d4-b9d3-4dd0-a8a3-6b3d0518669d.lovable.app/og-image.jpg" },
     ],
+    links: [{ rel: "canonical", href: "/statistiky" }],
   }),
   component: Stats,
 });

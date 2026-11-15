@@ -14,8 +14,12 @@ export const Route = createFileRoute("/kalendar")({
       { property: "og:title", content: "Kalendář – StreakFit" },
       { property: "og:description", content: "Měsíční a roční přehled tréninků." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "/kalendar" },
+      { property: "og:image", content: "https://id-preview--1b7761d4-b9d3-4dd0-a8a3-6b3d0518669d.lovable.app/og-image.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://id-preview--1b7761d4-b9d3-4dd0-a8a3-6b3d0518669d.lovable.app/og-image.jpg" },
     ],
+    links: [{ rel: "canonical", href: "/kalendar" }],
   }),
   component: CalendarPage,
 });

@@ -18,8 +18,12 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "StreakFit – Dnes" },
       { property: "og:description", content: "Každodenní cvičení, streak a freeze tokeny." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "/" },
+      { property: "og:image", content: "https://id-preview--1b7761d4-b9d3-4dd0-a8a3-6b3d0518669d.lovable.app/og-image.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://id-preview--1b7761d4-b9d3-4dd0-a8a3-6b3d0518669d.lovable.app/og-image.jpg" },
     ],
+    links: [{ rel: "canonical", href: "/" }],
   }),
   component: Today,
 });
