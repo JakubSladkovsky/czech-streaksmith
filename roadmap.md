@@ -8,3 +8,4 @@
 - [x] OG obrázek pro sdílení
 - [x] Offline-first: trvalé místní záznamy, fronta změn a automatické odeslání (ověřeno)
 - [ ] Ověřit otevření bez internetu na publikované adrese — čeká na publikování
+- [x] Příprava na publikaci: OG obrázek, canonical/og:url metadata, heslová brána (SITE_PASSWORD), bezpečnostní sken

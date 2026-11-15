@@ -36,3 +36,4 @@ use the editor.
 - All user data edits use the durable write-ahead queue in OfflineStore; writes replay serially and stay pending until acknowledged, so offline changes survive reloads.
 - Offline service workers use vite-plugin-pwa generateSW with NetworkFirst navigations and a single guarded registrar; dev/preview refuse app-shell caching to prevent stale previews.
 - The generated root offline worker imports public/push-sw.js push handlers; the same registration scope preserves push subscriptions when offline support is enabled.
+- Shared password gate: every content route gates via checkUnlocked in beforeLoad (redirect to /unlock); the password lives in the SITE_PASSWORD secret and the encrypted session in SESSION_SECRET (src/lib/gate.functions.ts). Data APIs stay open anon by design — the gate protects the UI entrance only.
