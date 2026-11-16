@@ -3,7 +3,7 @@ import { useSession } from "@tanstack/react-start/server";
 import { createHash, timingSafeEqual } from "node:crypto";
 
 const sessionConfig = {
-  password: process.env.SESSION_SECRET!,
+  password: process.env['SESSION_SECRET']!,
   name: "streakfit-gate",
   maxAge: 60 * 60 * 24 * 30, // 30 dní
   cookie: { httpOnly: true, secure: true, sameSite: "lax" as const, path: "/" },
@@ -27,7 +27,7 @@ export const checkUnlocked = createServerFn({ method: "GET" }).handler(async () 
 export const unlockSite = createServerFn({ method: "POST" })
   .inputValidator((data: { password: string }) => data)
   .handler(async ({ data }) => {
-    const expected = process.env.SITE_PASSWORD;
+    const expected = process.env['SITE_PASSWORD'];
     if (!expected) throw new Error("SITE_PASSWORD is not set");
 
     if (!passwordMatches(data.password, expected)) {
